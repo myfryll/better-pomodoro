@@ -66,6 +66,19 @@ git clone https://github.com/myfryll/better-pomodoro ~/.config/omarchy/plugins/m
 omarchy plugin enable myfryll.better-pomodoro
 ```
 
+### Dependencies
+
+- **Required**: `python3` (standard library only — `sqlite3`, `json`, `fcntl`)
+- **Optional**: `notify-send` (desktop notifications), `pw-play` (completion sound)
+
+### Removal
+
+```bash
+omarchy plugin remove myfryll.better-pomodoro
+```
+
+To also remove local statistics: `rm -rf ~/.local/state/omarchy/better-pomodoro`
+
 ---
 
 ## 🖱️ Controls & IPC
