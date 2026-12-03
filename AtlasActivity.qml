@@ -1,14 +1,14 @@
 import QtQuick
 import QtQuick.Controls
-import qs.Commons
+import qs.Commons as Commons
 
 Flickable {
   id: root
   property var backend: null
   readonly property var s: backend ? backend.data : ({})
-  readonly property color muted: Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.65)
-  readonly property color line: Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.18)
-  readonly property color wash: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.09)
+  readonly property color muted: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.65)
+  readonly property color line: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.18)
+  readonly property color wash: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.09)
   readonly property var heatmapData: s.heatmap || []
   readonly property var heatmapMonths: s.heatmapMonths || []
   readonly property var achievements: s.achievements || []
@@ -50,11 +50,11 @@ Flickable {
   function levelColor(level, future, frozen) {
     if (future) return "transparent"
     if (frozen && level <= 0) return Qt.rgba(0.31, 0.76, 0.97, 0.42)
-    if (level <= 0) return Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.07)
-    if (level === 1) return Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.28)
-    if (level === 2) return Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.52)
-    if (level === 3) return Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.76)
-    return Color.accent
+    if (level <= 0) return Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.07)
+    if (level === 1) return Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.28)
+    if (level === 2) return Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.52)
+    if (level === 3) return Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.76)
+    return Commons.Color.accent
   }
 
   Column {
@@ -63,8 +63,8 @@ Flickable {
     opacity: root.shown ? 1 : 0
     scale: root.shown ? 1 : 0.97
     transformOrigin: Item.Top
-    Behavior on opacity { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
-    Behavior on scale { NumberAnimation { duration: Style.duration(220); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+    Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(220); easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Commons.Style.duration(220); easing.type: Easing.Bezier; easing.bezierCurve: Commons.Style.easeOut } }
 
     Row {
       width: parent.width
@@ -72,14 +72,14 @@ Flickable {
         width: parent.width * 0.56
         textFormat: Text.PlainText
         text: root.tr("activity.heatmapTitle")
-        color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold
+        color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold
       }
       Text {
         width: parent.width * 0.44
         horizontalAlignment: Text.AlignRight
         textFormat: Text.PlainText
         text: root.tr("activity.activeDays").arg(s.activeDays || 0) + (s.firstDay ? (" · " + root.tr("stat.since").arg(root.formatDate(s.firstDay))) : "")
-        color: root.muted; font.family: Style.fontFamily; font.pixelSize: 10
+        color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 10
       }
     }
 
@@ -105,7 +105,7 @@ Flickable {
               textFormat: Text.PlainText
               text: monthNum > 0 ? root.tr("month." + monthNum) : ""
               color: root.muted
-              font.family: Style.fontFamily
+              font.family: Commons.Style.fontFamily
               font.pixelSize: 9
             }
           }
@@ -125,7 +125,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: modelData >= 0 ? root.tr("weekday." + modelData) : ""
                 color: root.muted
-                font.family: Style.fontFamily
+                font.family: Commons.Style.fontFamily
                 font.pixelSize: 9
               }
             }
@@ -148,14 +148,14 @@ Flickable {
                 width: 25; height: 25; radius: 4
                 color: root.levelColor(cell.level, cell.future, cell.frozen)
                 border.width: cell.today ? 1.5 : (cell.frozen ? 1 : (isHovered && !cell.future ? 1.5 : (cell.future ? 1 : 0)))
-                border.color: cell.today ? Color.foreground : (cell.frozen ? "#4fc3f7" : (isHovered ? Color.foreground : Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.08)))
+                border.color: cell.today ? Commons.Color.foreground : (cell.frozen ? "#4fc3f7" : (isHovered ? Commons.Color.foreground : Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.08)))
                 opacity: root.shown ? (cell.future ? 0.3 : 1.0) : 0.0
                 scale: isHovered && !cell.future ? 1.12 : 1.0
                 z: isHovered ? 2 : 0
 
-                Behavior on color { ColorAnimation { duration: Style.duration(180) } }
-                Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: Style.duration(Math.min(280, 120 + (cell.col || 0) * 10)); easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Commons.Style.duration(180) } }
+                Behavior on scale { NumberAnimation { duration: Commons.Style.duration(120); easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(Math.min(280, 120 + (cell.col || 0) * 10)); easing.type: Easing.OutCubic } }
 
                 MouseArea {
                   anchors.fill: parent
@@ -185,8 +185,8 @@ Flickable {
               }
               return root.tr("activity.hoverPrompt")
             }
-            color: root.hoveredCell >= 0 ? Color.foreground : root.muted
-            font.family: Style.fontFamily
+            color: root.hoveredCell >= 0 ? Commons.Color.foreground : root.muted
+            font.family: Commons.Style.fontFamily
             font.pixelSize: 10
             anchors.verticalCenter: parent.verticalCenter
           }
@@ -194,7 +194,7 @@ Flickable {
           Row {
             spacing: 4
             anchors.verticalCenter: parent.verticalCenter
-            Text { textFormat: Text.PlainText; text: root.tr("activity.less"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
+            Text { textFormat: Text.PlainText; text: root.tr("activity.less"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
             Repeater {
               model: [0, 1, 2, 3, 4]
               Rectangle {
@@ -204,7 +204,7 @@ Flickable {
                 anchors.verticalCenter: parent.verticalCenter
               }
             }
-            Text { textFormat: Text.PlainText; text: root.tr("activity.more"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
+            Text { textFormat: Text.PlainText; text: root.tr("activity.more"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
           }
         }
       }
@@ -216,14 +216,14 @@ Flickable {
         width: parent.width * 0.62
         textFormat: Text.PlainText
         text: root.tr("activity.achievementsTitle")
-        color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold
+        color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold
       }
       Text {
         width: parent.width * 0.38
         horizontalAlignment: Text.AlignRight
         textFormat: Text.PlainText
         text: root.tr("activity.unlockedCount").arg(root.unlockedCount).arg(root.achievements.length)
-        color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11
+        color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11
       }
     }
 
@@ -242,9 +242,9 @@ Flickable {
           width: (body.width - 8) / 2
           height: 82
           radius: 4
-          color: done ? root.wash : Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.03)
+          color: done ? root.wash : Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.03)
           border.width: 1
-          border.color: done ? Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.45) : root.line
+          border.color: done ? Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.45) : root.line
 
           Column {
             anchors.fill: parent
@@ -259,11 +259,11 @@ Flickable {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: root.tr("ach." + modelData.id + ".title")
-                color: done ? Color.foreground : root.muted
-                font.family: Style.fontFamily; font.pixelSize: 12; font.weight: done ? Font.DemiBold : Font.Normal
+                color: done ? Commons.Color.foreground : root.muted
+                font.family: Commons.Style.fontFamily; font.pixelSize: 12; font.weight: done ? Font.DemiBold : Font.Normal
                 anchors.verticalCenter: parent.verticalCenter
               }
-              Text { textFormat: Text.PlainText; text: done ? "✓" : ""; color: "#3dc474"; font.family: Style.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
+              Text { textFormat: Text.PlainText; text: done ? "✓" : ""; color: "#3dc474"; font.family: Commons.Style.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
             }
 
             Text {
@@ -272,7 +272,7 @@ Flickable {
               textFormat: Text.PlainText
               text: root.tr("ach." + modelData.id + ".desc")
               color: root.muted
-              font.family: Style.fontFamily; font.pixelSize: 10
+              font.family: Commons.Style.fontFamily; font.pixelSize: 10
             }
 
             Item {
@@ -283,8 +283,8 @@ Flickable {
                 Rectangle {
                   height: parent.height; radius: 2
                   width: parent.width * frac
-                  color: done ? "#3dc474" : Color.accent
-                  Behavior on width { NumberAnimation { duration: Style.duration(240); easing.type: Easing.OutCubic } }
+                  color: done ? "#3dc474" : Commons.Color.accent
+                  Behavior on width { NumberAnimation { duration: Commons.Style.duration(240); easing.type: Easing.OutCubic } }
                 }
               }
               Text {
@@ -296,7 +296,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: root.backend ? root.backend.achievementDetail(modelData) : ""
                 color: done ? "#3dc474" : root.muted
-                font.family: Style.fontFamily; font.pixelSize: 9
+                font.family: Commons.Style.fontFamily; font.pixelSize: 9
               }
             }
           }
@@ -306,14 +306,14 @@ Flickable {
 
     Row {
       width: parent.width
-      Text { width: parent.width * 0.7; textFormat: Text.PlainText; text: root.tr("activity.favoritesTitle"); color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
-      Text { width: parent.width * 0.3; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: root.tr("activity.favoritesCount").arg(root.favoriteQuotes.length); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+      Text { width: parent.width * 0.7; textFormat: Text.PlainText; text: root.tr("activity.favoritesTitle"); color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+      Text { width: parent.width * 0.3; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: root.tr("activity.favoritesCount").arg(root.favoriteQuotes.length); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
     }
 
     Rectangle {
       visible: root.favoriteQuotes.length === 0
       width: parent.width; height: 54; radius: 4
-      color: Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.03)
+      color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.03)
       border.width: 1; border.color: root.line
       Text {
         anchors.centerIn: parent
@@ -322,7 +322,7 @@ Flickable {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         text: root.tr("activity.favoritesEmpty")
-        color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11
+        color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11
       }
     }
 
@@ -339,9 +339,9 @@ Flickable {
           width: parent.width
           height: favCol.implicitHeight + 18
           radius: 4
-          color: favCardArea.containsMouse ? Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.14) : root.wash
+          color: favCardArea.containsMouse ? Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.14) : root.wash
           border.width: 1; border.color: root.line
-          Behavior on color { ColorAnimation { duration: Style.duration(140) } }
+          Behavior on color { ColorAnimation { duration: Commons.Style.duration(140) } }
 
           MouseArea {
             id: favCardArea
@@ -357,15 +357,15 @@ Flickable {
           Column {
             id: favCol
             x: 12; y: 9; width: parent.width - 48; spacing: 3
-            Text { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: quoteEntry.text || ""; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 12 }
-            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: quoteEntry.author + (quoteEntry.note ? "  ·  " + quoteEntry.note : ""); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 10 }
+            Text { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: quoteEntry.text || ""; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 12 }
+            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: quoteEntry.author + (quoteEntry.note ? "  ·  " + quoteEntry.note : ""); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 10 }
           }
 
           Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             width: 26; height: 26; radius: 4
-            color: rmArea.containsMouse ? Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.10) : "transparent"
+            color: rmArea.containsMouse ? Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.10) : "transparent"
             Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "★"; color: "#f5b82e"; font.pixelSize: 15 }
             MouseArea { id: rmArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root.backend) root.backend.toggleFavorite(modelData) }
           }

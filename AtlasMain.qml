@@ -1,15 +1,15 @@
 import QtQuick
 import QtQuick.Controls
-import qs.Commons
+import qs.Commons as Commons
 
 Flickable {
   id: root
   property var backend: null
   readonly property var s: backend ? backend.data : ({})
   readonly property bool isBreak: s.phase === "short" || s.phase === "long"
-  readonly property color muted: Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.65)
-  readonly property color line: Qt.rgba(Color.foreground.r, Color.foreground.g, Color.foreground.b, 0.18)
-  readonly property color wash: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.09)
+  readonly property color muted: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.65)
+  readonly property color line: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.18)
+  readonly property color wash: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.09)
   readonly property var directions: (s.directions && s.directions.length) ? s.directions : ["Deep Work", "Coding", "Learning"]
   readonly property int hoveredDay: chartHover.day
   property bool barsRevealed: false
@@ -56,18 +56,18 @@ Flickable {
 
     Row {
       width: parent.width
-      Text { width: parent.width / 2; textFormat: Text.PlainText; text: root.isBreak ? root.tr("phase.break") : s.in_overtime ? root.tr("phase.flow") : root.tr("phase.focus"); color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
-      Text { width: parent.width / 2; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: root.tr("header.subtitle"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+      Text { width: parent.width / 2; textFormat: Text.PlainText; text: root.isBreak ? root.tr("phase.break") : s.in_overtime ? root.tr("phase.flow") : root.tr("phase.focus"); color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+      Text { width: parent.width / 2; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: root.tr("header.subtitle"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
     }
-    Text { width: parent.width; height: 83; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText; text: root.timerText(); color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 72; font.weight: Font.Light }
+    Text { width: parent.width; height: 83; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText; text: root.timerText(); color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 72; font.weight: Font.Light }
     Row {
       anchors.horizontalCenter: parent.horizontalCenter; spacing: 6
       Repeater {
         model: 4
-        Rectangle { required property int index; width: 27; height: 5; radius: 2; color: index < ((s.cycles || 0) % 4) ? Color.accent : root.line }
+        Rectangle { required property int index; width: 27; height: 5; radius: 2; color: index < ((s.cycles || 0) % 4) ? Commons.Color.accent : root.line }
       }
-      Text { textFormat: Text.PlainText; text: "  " + root.tr("cycles.progress").arg((s.cycles || 0) % 4).arg(s.sessions || 0); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
-      Text { textFormat: Text.PlainText; text: "↺"; color: Color.accent; font.pixelSize: 14; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("reset_cycles") } }
+      Text { textFormat: Text.PlainText; text: "  " + root.tr("cycles.progress").arg((s.cycles || 0) % 4).arg(s.sessions || 0); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
+      Text { textFormat: Text.PlainText; text: "↺"; color: Commons.Color.accent; font.pixelSize: 14; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("reset_cycles") } }
     }
     Row {
       width: parent.width; spacing: 6
@@ -77,16 +77,16 @@ Flickable {
           required property var modelData
           width: (body.width - 30) / 5; height: 29; radius: 3
           color: Math.round((s.focus_duration || 0) / 60) === modelData.f ? root.wash : "transparent"
-          border.width: 1; border.color: Math.round((s.focus_duration || 0) / 60) === modelData.f ? Color.accent : root.line
-          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11 }
+          border.width: 1; border.color: Math.round((s.focus_duration || 0) / 60) === modelData.f ? Commons.Color.accent : root.line
+          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("preset " + modelData.f + " " + modelData.b + " " + modelData.l) }
         }
       }
       Rectangle {
         width: (body.width - 30) / 5; height: 29; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
         Row { anchors.centerIn: parent; spacing: 11
-          Text { textFormat: Text.PlainText; text: "−5"; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("duration focus " + Math.max(5, Math.round((s.focus_duration || 1500) / 60) - 5)) } }
-          Text { textFormat: Text.PlainText; text: "+5"; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("duration focus " + Math.min(120, Math.round((s.focus_duration || 1500) / 60) + 5)) } }
+          Text { textFormat: Text.PlainText; text: "−5"; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("duration focus " + Math.max(5, Math.round((s.focus_duration || 1500) / 60) - 5)) } }
+          Text { textFormat: Text.PlainText; text: "+5"; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11; MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd("duration focus " + Math.min(120, Math.round((s.focus_duration || 1500) / 60) + 5)) } }
         }
       }
     }
@@ -101,25 +101,25 @@ Flickable {
         Rectangle {
           required property int index; required property var modelData
           width: index === 0 ? (body.width - 16) * 0.44 : (body.width - 16) * 0.28
-          height: 42; radius: 3; color: modelData.primary ? Color.accent : "transparent"
-          border.width: 1; border.color: modelData.primary ? Color.accent : root.line
-          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: modelData.primary ? Color.background : Color.foreground; font.family: Style.fontFamily; font.pixelSize: 13 }
+          height: 42; radius: 3; color: modelData.primary ? Commons.Color.accent : "transparent"
+          border.width: 1; border.color: modelData.primary ? Commons.Color.accent : root.line
+          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: modelData.primary ? Commons.Color.background : Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 13 }
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd(modelData.cmd) }
         }
       }
     }
-    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText; text: s.in_overtime ? root.tr("hint.flow") : s.running ? root.tr("hint.running") : root.tr("hint.paused"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText; text: s.in_overtime ? root.tr("hint.flow") : s.running ? root.tr("hint.running") : root.tr("hint.paused"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
 
     Rectangle {
       width: parent.width; height: 135; radius: 4; color: root.wash; border.width: 1; border.color: root.line
       Column {
         anchors.fill: parent; anchors.margins: 12; spacing: 8
-        Text { textFormat: Text.PlainText; text: root.tr("goal.title"); color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12 }
+        Text { textFormat: Text.PlainText; text: root.tr("goal.title"); color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12 }
         TextField {
           id: goalField; width: parent.width; height: 33
           placeholderText: root.tr("goal.placeholder")
-          color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 12; selectByMouse: true
-          background: Rectangle { color: Color.background; border.width: 1; border.color: root.line; radius: 3 }
+          color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 12; selectByMouse: true
+          background: Rectangle { color: Commons.Color.background; border.width: 1; border.color: root.line; radius: 3 }
           Component.onCompleted: text = s.atlas_goal || ""
           onTextEdited: goalSave.restart()
           onEditingFinished: { goalSave.stop(); if (text.trim() !== (s.atlas_goal || "") && root.backend) root.backend.setAtlasGoal(text) }
@@ -129,10 +129,10 @@ Flickable {
         Connections { target: root.backend; function onDataChanged() { if (!goalField.activeFocus) goalField.text = s.atlas_goal || "" } }
         Row {
           width: parent.width; spacing: 8
-          Text { width: parent.width * 0.59; textFormat: Text.PlainText; text: root.tr("goal.persisted"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+          Text { width: parent.width * 0.59; textFormat: Text.PlainText; text: root.tr("goal.persisted"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
           Rectangle {
-            width: parent.width * 0.41 - 8; height: 30; color: goalField.text.trim() ? Color.accent : root.line; radius: 3
-            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: root.tr("goal.done"); color: Color.background; font.family: Style.fontFamily; font.pixelSize: 11 }
+            width: parent.width * 0.41 - 8; height: 30; color: goalField.text.trim() ? Commons.Color.accent : root.line; radius: 3
+            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: root.tr("goal.done"); color: Commons.Color.background; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
             MouseArea { anchors.fill: parent; enabled: goalField.text.trim().length > 0; cursorShape: Qt.PointingHandCursor; onClicked: { var title = goalField.text.trim(); goalSave.stop(); goalField.focus = false; if (root.backend) { root.backend.setAtlasGoal(title); root.backend.completeAtlasGoal() } } }
           }
         }
@@ -141,7 +141,7 @@ Flickable {
 
     Column {
       width: parent.width; spacing: 6
-      Text { textFormat: Text.PlainText; text: root.tr("direction.title"); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+      Text { textFormat: Text.PlainText; text: root.tr("direction.title"); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
       ComboBox {
         id: directionPicker
         readonly property var owner: root
@@ -149,30 +149,30 @@ Flickable {
         model: root.directions
         currentIndex: Math.max(0, root.directions.indexOf(s.atlas_direction || root.directions[0]))
         onActivated: index => { if (root.backend) root.backend.setAtlasDirection(root.directions[index]) }
-        background: Rectangle { color: root.wash; border.width: 1; border.color: Color.accent; radius: 3 }
+        background: Rectangle { color: root.wash; border.width: 1; border.color: Commons.Color.accent; radius: 3 }
         contentItem: Text {
           textFormat: Text.PlainText
           leftPadding: 13; rightPadding: 35; verticalAlignment: Text.AlignVCenter
           text: directionPicker.currentText + "  ·  " + root.duration(root.focusSeconds(directionPicker.currentText))
-          color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 12; elide: Text.ElideRight
+          color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 12; elide: Text.ElideRight
         }
-        indicator: Text { x: directionPicker.width - width - 13; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: "⌄"; color: Color.accent; font.pixelSize: 20 }
+        indicator: Text { x: directionPicker.width - width - 13; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: "⌄"; color: Commons.Color.accent; font.pixelSize: 20 }
         delegate: ItemDelegate {
           required property int index
           required property string modelData
           width: directionPicker.width; height: 37
           highlighted: directionPicker.highlightedIndex === index
           onClicked: { directionPicker.currentIndex = index; directionPicker.popup.close(); if (directionPicker.owner.backend) directionPicker.owner.backend.setAtlasDirection(modelData) }
-          background: Rectangle { color: highlighted ? directionPicker.owner.wash : Color.background; border.width: 0 }
+          background: Rectangle { color: highlighted ? directionPicker.owner.wash : Commons.Color.background; border.width: 0 }
           contentItem: Row {
             x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24
-            Text { width: parent.width * 0.67; textFormat: Text.PlainText; elide: Text.ElideRight; text: modelData; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 12 }
-            Text { width: parent.width * 0.33; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: directionPicker.owner.duration(directionPicker.owner.focusSeconds(modelData)); color: directionPicker.owner.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+            Text { width: parent.width * 0.67; textFormat: Text.PlainText; elide: Text.ElideRight; text: modelData; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 12 }
+            Text { width: parent.width * 0.33; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: directionPicker.owner.duration(directionPicker.owner.focusSeconds(modelData)); color: directionPicker.owner.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
           }
         }
         popup: Popup {
           y: directionPicker.height + 3; width: directionPicker.width; padding: 2
-          background: Rectangle { color: Color.background; border.width: 1; border.color: Color.accent; radius: 3 }
+          background: Rectangle { color: Commons.Color.background; border.width: 1; border.color: Commons.Color.accent; radius: 3 }
           contentItem: ListView { implicitHeight: contentHeight; model: directionPicker.popup.visible ? directionPicker.delegateModel : null; currentIndex: directionPicker.highlightedIndex; clip: true }
         }
         Connections { target: directionPicker.owner.backend; function onDataChanged() { if (!directionPicker.popup.visible) directionPicker.currentIndex = Math.max(0, directionPicker.owner.directions.indexOf(directionPicker.owner.s.atlas_direction || directionPicker.owner.directions[0])) } }
@@ -196,13 +196,13 @@ Flickable {
       width: parent.width; height: 70; radius: 4
       color: s.todayFrozen ? Qt.rgba(0.31, 0.76, 0.97, 0.11) : Qt.rgba(1.0, 0.42, 0.08, 0.09)
       border.width: 1; border.color: s.todayFrozen ? Qt.rgba(0.31, 0.76, 0.97, 0.45) : Qt.rgba(1.0, 0.45, 0.1, 0.32)
-      Behavior on color { ColorAnimation { duration: Style.duration(180) } }
-      Behavior on border.color { ColorAnimation { duration: Style.duration(180) } }
+      Behavior on color { ColorAnimation { duration: Commons.Style.duration(180) } }
+      Behavior on border.color { ColorAnimation { duration: Commons.Style.duration(180) } }
       Row { anchors.fill: parent; anchors.margins: 10; spacing: 11
         Text { textFormat: Text.PlainText; text: s.todayFrozen ? "❄" : "󰈸"; color: s.todayFrozen ? "#4fc3f7" : "#ff7420"; font.pixelSize: 28; anchors.verticalCenter: parent.verticalCenter }
         Column { width: parent.width - 170; spacing: 3; anchors.verticalCenter: parent.verticalCenter
-          Text { textFormat: Text.PlainText; text: root.tr("streak.title").arg(s.streak || 0); color: s.todayFrozen ? "#4fc3f7" : "#ff7420"; font.family: Style.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-          Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: s.todayFrozen ? root.tr("streak.frozenHint") : ((s.streak || 0) ? root.tr("streak.activeHint").arg(s.longest || 0) : root.tr("streak.emptyHint")); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 10 }
+          Text { textFormat: Text.PlainText; text: root.tr("streak.title").arg(s.streak || 0); color: s.todayFrozen ? "#4fc3f7" : "#ff7420"; font.family: Commons.Style.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
+          Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: s.todayFrozen ? root.tr("streak.frozenHint") : ((s.streak || 0) ? root.tr("streak.activeHint").arg(s.longest || 0) : root.tr("streak.emptyHint")); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 10 }
         }
         Rectangle {
           id: freezeBtn
@@ -215,8 +215,8 @@ Flickable {
           border.color: active ? "#4fc3f7" : (canFreeze ? Qt.rgba(0.31, 0.76, 0.97, 0.45) : root.line)
           opacity: canFreeze ? 1.0 : 0.45
           scale: freezeArea.pressed && canFreeze ? 0.96 : 1.0
-          Behavior on color { ColorAnimation { duration: Style.duration(140) } }
-          Behavior on scale { NumberAnimation { duration: Style.duration(100); easing.type: Easing.OutCubic } }
+          Behavior on color { ColorAnimation { duration: Commons.Style.duration(140) } }
+          Behavior on scale { NumberAnimation { duration: Commons.Style.duration(100); easing.type: Easing.OutCubic } }
           Column {
             anchors.centerIn: parent; spacing: 1
             Text {
@@ -224,14 +224,14 @@ Flickable {
               textFormat: Text.PlainText
               text: freezeBtn.active ? root.tr("streak.frozenBtn") : root.tr("streak.freezeBtn")
               color: freezeBtn.canFreeze ? "#4fc3f7" : root.muted
-              font.family: Style.fontFamily; font.pixelSize: 10; font.weight: Font.DemiBold
+              font.family: Commons.Style.fontFamily; font.pixelSize: 10; font.weight: Font.DemiBold
             }
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               textFormat: Text.PlainText
               text: freezeBtn.active ? root.tr("streak.unfreezeHint") : root.tr("streak.shields").arg(s.freezeTokens || 0)
               color: root.muted
-              font.family: Style.fontFamily; font.pixelSize: 9
+              font.family: Commons.Style.fontFamily; font.pixelSize: 9
             }
           }
           MouseArea {
@@ -246,7 +246,7 @@ Flickable {
       }
     }
 
-    Text { textFormat: Text.PlainText; text: root.tr("progress.title"); color: Color.accent; font.family: Style.fontFamily; font.pixelSize: 12 }
+    Text { textFormat: Text.PlainText; text: root.tr("progress.title"); color: Commons.Color.accent; font.family: Commons.Style.fontFamily; font.pixelSize: 12 }
 
     Rectangle {
       id: dailyGoalBox
@@ -258,8 +258,8 @@ Flickable {
       width: parent.width; height: 66; radius: 4
       color: reached ? Qt.rgba(0.24, 0.77, 0.45, 0.10) : root.wash
       border.width: 1; border.color: reached ? Qt.rgba(0.24, 0.77, 0.45, 0.42) : root.line
-      Behavior on color { ColorAnimation { duration: Style.duration(180) } }
-      Behavior on border.color { ColorAnimation { duration: Style.duration(180) } }
+      Behavior on color { ColorAnimation { duration: Commons.Style.duration(180) } }
+      Behavior on border.color { ColorAnimation { duration: Commons.Style.duration(180) } }
 
       Column {
         anchors.fill: parent; anchors.margins: 10; spacing: 8
@@ -270,26 +270,26 @@ Flickable {
             elide: Text.ElideRight
             textFormat: Text.PlainText
             text: (dailyGoalBox.reached ? root.tr("dailyGoal.reached") : root.tr("dailyGoal.active")).arg(root.duration(dailyGoalBox.todaySec)).arg(root.duration(dailyGoalBox.goalSec))
-            color: dailyGoalBox.reached ? "#3dc474" : Color.foreground
-            font.family: Style.fontFamily; font.pixelSize: 11; font.weight: Font.Medium
+            color: dailyGoalBox.reached ? "#3dc474" : Commons.Color.foreground
+            font.family: Commons.Style.fontFamily; font.pixelSize: 11; font.weight: Font.Medium
             anchors.verticalCenter: parent.verticalCenter
           }
           Text {
             width: 38; horizontalAlignment: Text.AlignRight
             textFormat: Text.PlainText
             text: dailyGoalBox.pct + "%"
-            color: dailyGoalBox.reached ? "#3dc474" : Color.accent
-            font.family: Style.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold
+            color: dailyGoalBox.reached ? "#3dc474" : Commons.Color.accent
+            font.family: Commons.Style.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
           }
           Rectangle {
             width: 32; height: 20; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
-            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "−30"; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 9 }
+            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "−30"; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 9 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.backend) root.backend.setDailyGoal(Math.max(30, Math.round(dailyGoalBox.goalSec / 60) - 30)) }
           }
           Rectangle {
             width: 32; height: 20; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
-            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "+30"; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 9 }
+            Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "+30"; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 9 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.backend) root.backend.setDailyGoal(Math.min(720, Math.round(dailyGoalBox.goalSec / 60) + 30)) }
           }
         }
@@ -298,9 +298,9 @@ Flickable {
           Rectangle {
             height: parent.height; radius: 4
             width: parent.width * dailyGoalBox.ratio
-            color: dailyGoalBox.reached ? "#3dc474" : Color.accent
-            Behavior on width { NumberAnimation { duration: Style.duration(240); easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: Style.duration(180) } }
+            color: dailyGoalBox.reached ? "#3dc474" : Commons.Color.accent
+            Behavior on width { NumberAnimation { duration: Commons.Style.duration(240); easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Commons.Style.duration(180) } }
           }
         }
       }
@@ -323,31 +323,31 @@ Flickable {
           Column { x: 11; width: parent.width - 22; anchors.verticalCenter: parent.verticalCenter; spacing: 3
             Row {
               width: parent.width; spacing: 6
-              Text { id: statLabel; textFormat: Text.PlainText; text: modelData.label; color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+              Text { id: statLabel; textFormat: Text.PlainText; text: modelData.label; color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
               Text {
                 visible: !!modelData.sub
                 textFormat: Text.PlainText
                 text: modelData.sub || ""
                 color: root.muted; opacity: 0.72
-                font.family: Style.fontFamily; font.pixelSize: 9
+                font.family: Commons.Style.fontFamily; font.pixelSize: 9
                 anchors.baseline: statLabel.baseline
               }
             }
-            Text { textFormat: Text.PlainText; text: root.duration(modelData.value); color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 18 }
+            Text { textFormat: Text.PlainText; text: root.duration(modelData.value); color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 18 }
           }
         }
       }
     }
 
-    Text { textFormat: Text.PlainText; text: root.tr("stat.bestDay").arg(root.duration(s.best)) + (s.bestDay ? "  (" + root.formatDate(s.bestDay) + ")" : ""); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
-    Text { textFormat: Text.PlainText; visible: (s.calendarDays || 0) > 0; text: root.tr("stat.fromFirst").arg(root.duration(s.calendarAvg)).arg(s.calendarDays || 0); color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11 }
+    Text { textFormat: Text.PlainText; text: root.tr("stat.bestDay").arg(root.duration(s.best)) + (s.bestDay ? "  (" + root.formatDate(s.bestDay) + ")" : ""); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
+    Text { textFormat: Text.PlainText; visible: (s.calendarDays || 0) > 0; text: root.tr("stat.fromFirst").arg(root.duration(s.calendarAvg)).arg(s.calendarDays || 0); color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
 
     Text {
       textFormat: Text.PlainText
       text: root.hoveredDay >= 0 && (s.recent || [])[root.hoveredDay]
             ? (root.formatDate(s.recent[root.hoveredDay].day) + " · " + root.duration(s.recent[root.hoveredDay].seconds))
             : root.tr("chart.hoverPrompt")
-      color: root.muted; font.family: Style.fontFamily; font.pixelSize: 11
+      color: root.muted; font.family: Commons.Style.fontFamily; font.pixelSize: 11
     }
 
     Row {
@@ -364,22 +364,22 @@ Flickable {
             x: 5; width: parent.width - 10; radius: 3
             height: root.barsRevealed ? parent.targetHeight : 3
             y: 41 - height
-            color: Color.accent
+            color: Commons.Color.accent
             opacity: parent.isHovered ? 1.0 : (index === 6 ? 0.92 : 0.48)
             scale: parent.isHovered ? 1.06 : 1.0
             transformOrigin: Item.Bottom
-            Behavior on height { NumberAnimation { duration: Style.duration(160 + index * 20); easing.type: Easing.OutCubic } }
-            Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: Commons.Style.duration(160 + index * 20); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(140); easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Commons.Style.duration(120); easing.type: Easing.OutCubic } }
           }
           Text {
             y: 45; width: parent.width; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
             text: root.tr("weekday." + (dayData.weekday !== undefined ? dayData.weekday : index))
-            color: parent.isHovered ? Color.accent : root.muted
-            font.family: Style.fontFamily; font.pixelSize: 10
+            color: parent.isHovered ? Commons.Color.accent : root.muted
+            font.family: Commons.Style.fontFamily; font.pixelSize: 10
             font.weight: parent.isHovered || index === 6 ? Font.DemiBold : Font.Normal
-            Behavior on color { ColorAnimation { duration: Style.duration(140) } }
+            Behavior on color { ColorAnimation { duration: Commons.Style.duration(140) } }
           }
           MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: chartHover.day = index; onExited: if (chartHover.day === index) chartHover.day = -1 }
         }
@@ -397,7 +397,7 @@ Flickable {
         Rectangle {
           required property var modelData
           width: (body.width - 12) / 3; height: 29; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
-          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11 }
+          Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: modelData.label; color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cmd(modelData.cmd) }
         }
       }
@@ -407,12 +407,12 @@ Flickable {
       width: parent.width; spacing: 6
       Rectangle {
         width: (body.width - 6) / 2; height: 29; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
-        Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: s.showBarQuote !== false ? root.tr("settings.barQuoteOn") : root.tr("settings.barQuoteOff"); color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: s.showBarQuote !== false ? root.tr("settings.barQuoteOn") : root.tr("settings.barQuoteOff"); color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.backend) root.backend.toggleBarQuote() }
       }
       Rectangle {
         width: (body.width - 6) / 2; height: 29; radius: 3; color: "transparent"; border.width: 1; border.color: root.line
-        Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: root.langLabel(); color: Color.foreground; font.family: Style.fontFamily; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: root.langLabel(); color: Commons.Color.foreground; font.family: Commons.Style.fontFamily; font.pixelSize: 11 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.backend) root.backend.cycleLang() }
       }
     }

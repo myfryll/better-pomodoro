@@ -1,12 +1,12 @@
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 
 Item {
   id: root
   property string line: ""
   property string displayed: ""
-  property color foreground: Color.foreground
-  property string family: Style.fontFamily
+  property color foreground: Commons.Color.foreground
+  property string family: Commons.Style.fontFamily
   clip: true
 
   onLineChanged: {
@@ -23,7 +23,7 @@ Item {
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
     font.family: root.family
-    font.pixelSize: Style.font.body
+    font.pixelSize: Commons.Style.font.body
     color: root.foreground
     renderType: Text.NativeRendering
     elide: Text.ElideRight
@@ -31,8 +31,8 @@ Item {
 
   SequentialAnimation {
     id: switching
-    NumberAnimation { target: label; property: "opacity"; to: 0; duration: Style.duration(120); easing.type: Easing.OutCubic }
+    NumberAnimation { target: label; property: "opacity"; to: 0; duration: Commons.Style.duration(120); easing.type: Easing.OutCubic }
     ScriptAction { script: { root.displayed = root.line } }
-    NumberAnimation { target: label; property: "opacity"; to: 1; duration: Style.duration(180); easing.type: Easing.OutCubic }
+    NumberAnimation { target: label; property: "opacity"; to: 1; duration: Commons.Style.duration(180); easing.type: Easing.OutCubic }
   }
 }

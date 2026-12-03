@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
-import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 BarWidget {
@@ -70,9 +70,9 @@ BarWidget {
         width: parent.width * root.progressFraction
         color: root.isOvertime ? Qt.rgba(1.0, 0.4, 0.15, 0.14)
              : root.isBreak ? Qt.rgba(0.25, 0.8, 0.45, 0.10)
-             : Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.11)
+             : Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.11)
         visible: root.ready && root.backend.data.running
-        Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Commons.Style.duration(220); easing.type: Easing.OutCubic } }
       }
 
       Rectangle {
@@ -80,9 +80,9 @@ BarWidget {
         anchors.bottom: parent.bottom
         height: 2
         width: parent.width * root.progressFraction
-        color: root.isOvertime ? "#ff6030" : (root.isBreak ? "#3dc474" : Color.accent)
+        color: root.isOvertime ? "#ff6030" : (root.isBreak ? "#3dc474" : Commons.Color.accent)
         visible: root.ready && root.backend.data.running
-        Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Commons.Style.duration(220); easing.type: Easing.OutCubic } }
       }
     }
 
@@ -98,7 +98,7 @@ BarWidget {
         anchors.verticalCenter: parent.verticalCenter
         antialiasing: true
         property real progress: root.progressFraction
-        property color ringColor: root.isOvertime ? "#ff6030" : (root.isBreak ? "#3dc474" : Color.accent)
+        property color ringColor: root.isOvertime ? "#ff6030" : (root.isBreak ? "#3dc474" : Commons.Color.accent)
         property color trackColor: Qt.rgba(button.foreground.r, button.foreground.g, button.foreground.b, 0.18)
 
         onProgressChanged: requestPaint()
@@ -136,7 +136,7 @@ BarWidget {
         text: (root.isOvertime ? "󰔛 " : (root.isBreak ? "☕ " : "󰔟 ")) + (root.ready ? root.backend.timerText() : "50:00")
         anchors.verticalCenter: parent.verticalCenter
         color: root.isOvertime ? "#ff6830"
-             : (root.ready && root.backend.data.running ? (root.isBreak ? "#3dc474" : Color.accent) : button.foreground)
+             : (root.ready && root.backend.data.running ? (root.isBreak ? "#3dc474" : Commons.Color.accent) : button.foreground)
         font.family: button.fontFamily
         font.pixelSize: button.fontSize
         font.weight: root.isOvertime ? Font.DemiBold : Font.Normal
@@ -186,7 +186,7 @@ BarWidget {
           if (root.taskName !== "") return root.tr("bar.goalPrefix").arg(root.taskName)
           return root.backend.quote.text + " — " + root.backend.quote.author
         }
-        foreground: root.taskName !== "" ? Color.accent : button.foreground
+        foreground: root.taskName !== "" ? Commons.Color.accent : button.foreground
         family: button.fontFamily
         opacity: 0.85
       }

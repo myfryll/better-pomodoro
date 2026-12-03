@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import qs.Commons
+import qs.Commons as Commons
 
 Rectangle {
   id: root
@@ -18,9 +18,9 @@ Rectangle {
   function tr(key) { return backend ? backend.t(key) : key }
 
   width: 412; height: 184
-  color: isBreak ? Qt.rgba(0.2, 0.75, 0.45, 0.08) : Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.07)
+  color: isBreak ? Qt.rgba(0.2, 0.75, 0.45, 0.08) : Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.07)
   border.width: 1
-  border.color: isBreak ? Qt.rgba(0.25, 0.8, 0.45, 0.28) : Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.18)
+  border.color: isBreak ? Qt.rgba(0.25, 0.8, 0.45, 0.28) : Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.18)
   radius: 4
 
   onEntryChanged: {
@@ -32,11 +32,11 @@ Rectangle {
 
   SequentialAnimation {
     id: change
-    NumberAnimation { target: content; property: "opacity"; to: 0; duration: Style.duration(120); easing.type: Easing.OutCubic }
+    NumberAnimation { target: content; property: "opacity"; to: 0; duration: Commons.Style.duration(120); easing.type: Easing.OutCubic }
     ScriptAction { script: { root.shown = root.entry; content.y = 36 } }
     ParallelAnimation {
-      NumberAnimation { target: content; property: "opacity"; to: 1; duration: Style.duration(200); easing.type: Easing.OutCubic }
-      NumberAnimation { target: content; property: "y"; to: 30; duration: Style.duration(200); easing.type: Easing.OutCubic }
+      NumberAnimation { target: content; property: "opacity"; to: 1; duration: Commons.Style.duration(200); easing.type: Easing.OutCubic }
+      NumberAnimation { target: content; property: "y"; to: 30; duration: Commons.Style.duration(200); easing.type: Easing.OutCubic }
     }
   }
 
@@ -44,18 +44,18 @@ Rectangle {
     x: 16; y: 10
     textFormat: Text.PlainText
     text: root.isBreak ? root.tr("quote.headerBreak") : root.tr("quote.headerFocus")
-    font.family: Style.fontFamily
+    font.family: Commons.Style.fontFamily
     font.pixelSize: 11
-    color: root.isBreak ? "#3dc474" : Color.accent
+    color: root.isBreak ? "#3dc474" : Commons.Color.accent
   }
 
   Text {
     anchors.right: parent.right; anchors.rightMargin: 16; y: 10
     textFormat: Text.PlainText
     text: root.isBreak ? root.tr("quote.microPause") : (root.number + " / " + root.total)
-    font.family: Style.fontFamily
+    font.family: Commons.Style.fontFamily
     font.pixelSize: 11
-    color: Color.foreground
+    color: Commons.Color.foreground
     opacity: 0.7
   }
 
@@ -68,10 +68,10 @@ Rectangle {
       textFormat: Text.PlainText
       text: root.isBreak ? (root.breakPrompt || root.tr("quote.defaultBreak")) : (root.shown.text || "")
       wrapMode: Text.WordWrap
-      font.family: Style.fontFamily
+      font.family: Commons.Style.fontFamily
       font.pixelSize: root.isBreak ? 17 : 16
       lineHeight: 1.18
-      color: Color.foreground
+      color: Commons.Color.foreground
     }
 
     Text {
@@ -79,10 +79,10 @@ Rectangle {
       textFormat: Text.PlainText
       text: root.isBreak ? root.tr("quote.bodyAdvice") : (root.shown.author || "")
       elide: Text.ElideRight
-      font.family: Style.fontFamily
+      font.family: Commons.Style.fontFamily
       font.pixelSize: 14
       font.weight: Font.Medium
-      color: root.isBreak ? "#3dc474" : Color.accent
+      color: root.isBreak ? "#3dc474" : Commons.Color.accent
     }
 
     Text {
@@ -90,9 +90,9 @@ Rectangle {
       textFormat: Text.PlainText
       text: root.isBreak ? root.tr("quote.pauseHint") : [root.shown.work, root.shown.reference].filter(v => v).join(" · ")
       elide: Text.ElideRight
-      font.family: Style.fontFamily
+      font.family: Commons.Style.fontFamily
       font.pixelSize: 11
-      color: Color.foreground
+      color: Commons.Color.foreground
       opacity: 0.72
     }
   }
@@ -101,9 +101,9 @@ Rectangle {
     x: 16; y: 163
     textFormat: Text.PlainText
     text: root.isBreak ? root.tr("quote.clickTip") : (root.shown.note || "")
-    font.family: Style.fontFamily
+    font.family: Commons.Style.fontFamily
     font.pixelSize: 10
-    color: Color.foreground
+    color: Commons.Color.foreground
     opacity: 0.6
   }
 
@@ -111,9 +111,9 @@ Rectangle {
     anchors.right: parent.right; anchors.rightMargin: 16; y: 163
     textFormat: Text.PlainText
     text: root.isBreak ? root.tr("quote.tipNext") : root.tr("quote.autoNext")
-    font.family: Style.fontFamily
+    font.family: Commons.Style.fontFamily
     font.pixelSize: 10
-    color: root.isBreak ? "#3dc474" : Color.accent
+    color: root.isBreak ? "#3dc474" : Commons.Color.accent
   }
 
   MouseArea {
@@ -125,18 +125,18 @@ Rectangle {
   Rectangle {
     id: favButton
     x: parent.width - 36; y: 100; width: 26; height: 26; radius: 4
-    color: favArea.containsMouse ? Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.14) : "transparent"
+    color: favArea.containsMouse ? Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.14) : "transparent"
     visible: !root.isBreak
     scale: favArea.pressed ? 0.94 : (favArea.containsMouse ? 1.06 : 1.0)
-    Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Commons.Style.duration(120); easing.type: Easing.OutCubic } }
     Text {
       anchors.centerIn: parent
       textFormat: Text.PlainText
       text: root.isFavorite ? "★" : "☆"
       font.pixelSize: 17
-      color: root.isFavorite ? "#f5b82e" : Color.foreground
+      color: root.isFavorite ? "#f5b82e" : Commons.Color.foreground
       opacity: root.isFavorite ? 1.0 : 0.6
-      Behavior on color { ColorAnimation { duration: Style.duration(150) } }
+      Behavior on color { ColorAnimation { duration: Commons.Style.duration(150) } }
     }
     MouseArea {
       id: favArea
@@ -150,7 +150,7 @@ Rectangle {
   Rectangle {
     x: parent.width - 32; y: 129; width: 22; height: 24; color: "transparent"
     visible: !root.isBreak && !!root.shown.source
-    Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "↗"; font.pixelSize: 17; color: Color.accent }
+    Text { anchors.centerIn: parent; textFormat: Text.PlainText; text: "↗"; font.pixelSize: 17; color: Commons.Color.accent }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(root.shown.source) }
   }
 }

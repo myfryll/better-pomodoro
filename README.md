@@ -53,17 +53,10 @@
 
 ## 🚀 Installation
 
-### One-command install via Omarchy CLI
+### Install via Omarchy CLI
 
 ```bash
 omarchy plugin add https://github.com/myfryll/better-pomodoro --enable
-```
-
-### Manual installation
-
-```bash
-git clone https://github.com/myfryll/better-pomodoro ~/.config/omarchy/plugins/myfryll.better-pomodoro
-omarchy plugin enable myfryll.better-pomodoro
 ```
 
 ### Dependencies
