@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "myfryll.better-pomodoro",
+  "name": "Better Pomodoro",
+  "version": "1.0.0",
+  "author": "myfryll",
+  "license": "MIT",
+  "description": "Pomodoro focus timer for Omarchy with Flow overtime, 16-week activity heatmap, 30 achievements, streak freeze, daily goals, customizable directions, profile, and curated quotes (EN/RU).",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Better Pomodoro",
+    "description": "Focus timer, quotes, heatmap and statistics",
+    "category": "Time",
+    "allowMultiple": false
+  }
+}
