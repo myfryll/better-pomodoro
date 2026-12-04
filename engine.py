@@ -68,15 +68,41 @@ def safe_notify(title, message, urgency='normal'):
         )
 
 
+def ensure_private_dir(folder):
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        os.chmod(folder, 0o700)
+    except OSError:
+        pass
+
+
+def harden_state_files(folder):
+    for name in ('data.sqlite3', 'data.sqlite3-wal', 'data.sqlite3-shm', 'data.sqlite3-journal', 'engine.lock'):
+        p = folder / name
+        if p.exists() and not p.is_symlink():
+            try:
+                os.chmod(p, 0o600)
+            except OSError:
+                pass
+
+
 class Engine:
     def __init__(self, folder, alarm=True):
         self.folder = Path(folder)
-        self.folder.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.folder / 'data.sqlite3', check_same_thread=False)
+        ensure_private_dir(self.folder)
+        db_path = self.folder / 'data.sqlite3'
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+        fd = os.open(db_path, flags, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+        finally:
+            os.close(fd)
+        self.db = sqlite3.connect(db_path, check_same_thread=False)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('CREATE TABLE IF NOT EXISTS daily(day TEXT PRIMARY KEY, seconds REAL NOT NULL DEFAULT 0, sessions INTEGER NOT NULL DEFAULT 0)')
         self.db.execute('CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)')
         self.db.execute('CREATE TABLE IF NOT EXISTS direction_focus(direction TEXT PRIMARY KEY, seconds REAL NOT NULL DEFAULT 0)')
+        harden_state_files(self.folder)
 
         now = local_now()
         today = now.date()
@@ -171,6 +197,7 @@ class Engine:
     def save(self):
         self.put('timer', self.state)
         self.db.commit()
+        harden_state_files(self.folder)
 
     def get_duration(self, phase):
         return self.state.get('durations', DEFAULT_DURATIONS).get(phase, DEFAULT_DURATIONS.get(phase, 3000))
@@ -667,9 +694,13 @@ class Engine:
 
 
 def main():
+    os.umask(0o077)
     folder = Path.home() / '.local/state/omarchy/better-pomodoro'
-    folder.mkdir(parents=True, exist_ok=True)
-    lock = open(folder / 'engine.lock', 'w')
+    ensure_private_dir(folder)
+    lock_flags = os.O_CREAT | os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0)
+    lock_fd = os.open(folder / 'engine.lock', lock_flags, 0o600)
+    os.fchmod(lock_fd, 0o600)
+    lock = os.fdopen(lock_fd, 'w')
     fcntl.flock(lock, fcntl.LOCK_EX)
     engine = Engine(folder)
 
